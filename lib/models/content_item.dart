@@ -8,6 +8,10 @@ enum ContentPlatform {
   github,
   linkedin,
   twitter,
+  news,
+  hackernews,
+  blog,
+  jobBoard,
 }
 
 enum ContentType {
@@ -94,6 +98,14 @@ class ContentItem {
         return Icons.work;
       case ContentPlatform.twitter:
         return Icons.flutter_dash;
+      case ContentPlatform.news:
+        return Icons.newspaper;
+      case ContentPlatform.hackernews:
+        return Icons.forum;
+      case ContentPlatform.blog:
+        return Icons.rss_feed;
+      case ContentPlatform.jobBoard:
+        return Icons.work_outline;
     }
   }
 
@@ -114,6 +126,14 @@ class ContentItem {
         return Colors.blue.shade700;
       case ContentPlatform.twitter:
         return Colors.lightBlue;
+      case ContentPlatform.news:
+        return Colors.indigo;
+      case ContentPlatform.hackernews:
+        return Colors.deepOrange;
+      case ContentPlatform.blog:
+        return Colors.teal;
+      case ContentPlatform.jobBoard:
+        return Colors.brown;
     }
   }
 

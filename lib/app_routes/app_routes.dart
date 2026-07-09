@@ -1,13 +1,14 @@
-Paths _paths = Paths();
-
 class AppRoutes {
-  static String login = _paths._login;
-  static String homePage = _paths._homePage;
-  static String signup = _paths._signup;
-}
+  static const String splash = '/';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String home = '/home';
+  static const String news = '/news';
+  static const String jobs = '/jobs';
+  static const String discussions = '/discussions';
+  static const String blogs = '/blogs';
+  static const String profile = '/profile';
 
-class Paths {
-  String _login = '/login';
-  String _signup = '/signup';
-  String _homePage = '/homePage';
+  // Kept for backwards compatibility with existing references.
+  static const String homePage = home;
 }

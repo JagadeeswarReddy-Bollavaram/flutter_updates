@@ -1,131 +1,91 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+import 'package:test_app/app_routes/app_routes.dart';
 import 'package:test_app/commonWidgets/filledButton.dart';
 import 'package:test_app/commonWidgets/textfield.dart';
-import 'package:test_app/login/bloc/login_bloc.dart';
-import 'package:test_app/login/bloc/login_bloc_events.dart';
-import 'package:test_app/login/bloc/login_bloc_state.dart';
-import 'package:test_app/main.dart';
-import 'package:test_app/signup/binding/signup_binding.dart';
+import 'package:test_app/login/controller/login_controller.dart';
 import 'package:test_app/utils/validators.dart';
-import 'package:test_app/signup/views/signup_page.dart';
 
-class LoginPage extends StatelessWidget {
-  LoginPage({super.key});
+class LoginPage extends GetView<LoginController> {
+  const LoginPage({super.key});
 
-  final TextEditingController userConroller = TextEditingController();
-  final TextEditingController passcodeConroller = TextEditingController();
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => LoginBloc(),
-      child: SafeArea(
-        child: Scaffold(
-          backgroundColor: Colors.white,
-          body: BlocConsumer<LoginBloc, LoginState>(
-            listener: (context, state) {
-              if (state is LoginSuccessState) {
-                userConroller.clear();
-                passcodeConroller.clear();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomePage()),
-                );
-              }
-              if (state is LoginErrorState) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor: Colors.red.shade400,
-                    content: Text(
-                      state.msg,
-                    ),
-                  ),
-                );
-              }
-            },
-            builder: (context, state) {
-              if (state is LoginLoadingState) {
-                return Center(
-                    child: CircularProgressIndicator(
-                  color: Colors.green.shade600,
-                ));
-              }
-              return Container(
-                padding: EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Welcome',
-                              style: TextStyle(
-                                  fontSize: 32, color: Colors.green.shade600),
+    return SafeArea(
+      child: Scaffold(
+        body: Obx(() {
+          if (controller.loading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return Form(
+            key: controller.formKey,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Welcome',
+                            style: TextStyle(
+                              fontSize: 32,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
-                            SizedBox(
-                              height: 50,
+                          ),
+                          const SizedBox(height: 50),
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.7,
+                            child: AppTextField(
+                              controller: controller.emailController,
+                              validation: validateEmail,
+                              hintText: 'email',
                             ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.7,
-                              child: AppTextField(
-                                controller: userConroller,
-                                validation: validateEmail,
-                                hintText: 'email',
-                              ),
+                          ),
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.7,
+                            child: AppTextField(
+                              controller: controller.passCodeController,
+                              icon: true,
+                              obscureText: true,
+                              hintText: 'passCode',
                             ),
-                            SizedBox(
-                              height: 20,
-                            ),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.7,
-                              child: AppTextField(
-                                controller: passcodeConroller,
-                                icon: true,
-                                obscureText: true,
-                                hintText: 'passCode',
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                    Column(
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Get.to(SignupPage(), binding: SignupBinding());
-                          },
-                          child: Text(
-                            'Sign UP',
-                            style: TextStyle(
-                                fontSize: 16, color: Colors.blueAccent),
-                          ),
+                  ),
+                  Column(
+                    children: [
+                      TextButton(
+                        onPressed: () => Get.toNamed(AppRoutes.signup),
+                        child: const Text(
+                          'Sign UP',
+                          style:
+                              TextStyle(fontSize: 16, color: Colors.blueAccent),
                         ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.5,
-                          child: AppFilledButton(
-                            onPressed: () {
-                              context.read<LoginBloc>().add(OnLoginEvent(
-                                  userConroller.text, passcodeConroller.text));
-                            },
-                            label: 'Login',
-                          ),
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.5,
+                        child: AppFilledButton(
+                          onPressed: controller.login,
+                          label: 'Login',
                         ),
-                      ],
-                    )
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          );
+        }),
       ),
     );
   }

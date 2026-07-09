@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../../../models/chat_message.dart';
+import '../../../utils/env.dart';
 
 class AIInteractionController extends GetxController {
   final TextEditingController messageController = TextEditingController();
   final RxList<ChatMessage> messages = <ChatMessage>[].obs;
   final RxBool isLoading = false.obs;
 
-  static const String apiKey = 'AIzaSyB1uZSzuVhkRoXsbp2s5JYxTkLx2sm1d2E';
+  static const String apiKey = Env.geminiApiKey;
 
   late final GenerativeModel _model;
 

@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/content_item.dart';
+import '../utils/env.dart';
 
 class YouTubeService {
-  static const String apiKey =
-      'YOUR_YOUTUBE_API_KEY'; // You'll need to get this from Google Cloud Console
+  static const String apiKey = Env.youtubeApiKey;
   static const String baseUrl = 'https://www.googleapis.com/youtube/v3';
 
   Future<List<ContentItem>> searchFlutterVideos({
@@ -13,7 +13,7 @@ class YouTubeService {
     int maxResults = 20,
     String order = 'relevance', // relevance, date, rating, viewCount
   }) async {
-    if (apiKey == 'YOUR_YOUTUBE_API_KEY') {
+    if (apiKey.isEmpty) {
       // Return mock data for demo purposes
       return _getMockFlutterVideos();
     }
