@@ -14,8 +14,7 @@ class YouTubeService {
     String order = 'relevance', // relevance, date, rating, viewCount
   }) async {
     if (apiKey.isEmpty) {
-      // Return mock data for demo purposes
-      return _getMockFlutterVideos();
+      throw Exception('YouTube API key not configured');
     }
 
     final url = Uri.parse(
@@ -58,76 +57,8 @@ class YouTubeService {
       }
     } catch (e) {
       debugPrint('Error fetching YouTube videos: $e');
-      // Return mock data on error
-      return _getMockFlutterVideos();
+      rethrow;
     }
   }
 
-  List<ContentItem> _getMockFlutterVideos() {
-    return [
-      ContentItem.fromYouTube({
-        'id': 'v1',
-        'title': 'Flutter Tutorial for Beginners - Build Your First App',
-        'description':
-            'Learn Flutter from scratch and build your first mobile app in this comprehensive tutorial.',
-        'channelTitle': 'Flutter Official',
-        'publishedAt':
-            DateTime.now().subtract(Duration(days: 2)).toIso8601String(),
-        'statistics': {
-          'viewCount': '125000',
-          'likeCount': '3200',
-        },
-        'duration': 'PT15M30S',
-        'thumbnails': {
-          'high': {
-            'url':
-                'https://via.placeholder.com/480x360/FF0000/FFFFFF?text=Flutter+Tutorial'
-          },
-        },
-        'tags': ['flutter', 'tutorial', 'beginners'],
-      }),
-      ContentItem.fromYouTube({
-        'id': 'v2',
-        'title': 'Building a Real-Time Chat App with Flutter and Firebase',
-        'description':
-            'Step-by-step guide to create a chat application using Flutter and Firebase.',
-        'channelTitle': 'Flutter Community',
-        'publishedAt':
-            DateTime.now().subtract(Duration(days: 5)).toIso8601String(),
-        'statistics': {
-          'viewCount': '89000',
-          'likeCount': '2100',
-        },
-        'duration': 'PT25M15S',
-        'thumbnails': {
-          'high': {
-            'url':
-                'https://via.placeholder.com/480x360/FF0000/FFFFFF?text=Chat+App'
-          },
-        },
-        'tags': ['flutter', 'firebase', 'chat', 'real-time'],
-      }),
-      ContentItem.fromYouTube({
-        'id': 'v3',
-        'title': 'Flutter State Management with Provider - Complete Guide',
-        'description':
-            'Master state management in Flutter using the Provider package.',
-        'channelTitle': 'Flutter Dev',
-        'publishedAt':
-            DateTime.now().subtract(Duration(days: 1)).toIso8601String(),
-        'statistics': {
-          'viewCount': '67000',
-          'likeCount': '1800',
-        },
-        'duration': 'PT18M45S',
-        'thumbnails': {
-          'high': {
-            'url':
-                'https://via.placeholder.com/480x360/FF0000/FFFFFF?text=State+Management'
-          },
-        },
-        'tags': ['flutter', 'provider', 'state-management'],
-      }),
-    ];
-  }
 }
