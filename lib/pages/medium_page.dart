@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:test_app/error/views/error_page.dart';
 import '../models/content_item.dart';
 import '../services/medium_service.dart';
 
@@ -16,8 +17,8 @@ class _MediumPageState extends State<MediumPage> {
 
   List<ContentItem> _articles = [];
   bool _isLoading = true;
+  bool _hasError = false;
   bool _isSearching = false;
-  String _errorMessage = '';
 
   @override
   void initState() {
@@ -35,7 +36,6 @@ class _MediumPageState extends State<MediumPage> {
     if (mounted) {
       setState(() {
         _isLoading = true;
-        _errorMessage = '';
       });
     }
 
@@ -52,12 +52,7 @@ class _MediumPageState extends State<MediumPage> {
         });
       }
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'Failed to load articles: $e';
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() { _isLoading = false; _hasError = true; });
     }
   }
 
@@ -188,32 +183,7 @@ class _MediumPageState extends State<MediumPage> {
       );
     }
 
-    if (_errorMessage.isNotEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage,
-              style: TextStyle(color: Colors.grey[600]),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => _loadArticles(),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
-      );
-    }
-
+    if (_hasError) return ErrorPage(onRetry: _loadArticles);
     if (_articles.isEmpty) {
       return Center(
         child: Column(

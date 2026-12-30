@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:test_app/error/views/error_page.dart';
 import '../models/pubdev_package.dart';
 import '../services/pubdev_service.dart';
 
@@ -14,6 +15,7 @@ class _PubDevPageState extends State<PubDevPage> {
   final PubDevService _pubDevService = PubDevService();
   List<PubDevPackage> packages = [];
   bool isLoading = true;
+  bool hasError = false;
   String searchQuery = 'flutter';
   String sortBy = 'updated';
   final TextEditingController _searchController = TextEditingController();
@@ -38,14 +40,8 @@ class _PubDevPageState extends State<PubDevPage> {
         isLoading = false;
       });
     } catch (e) {
-      setState(() => isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading packages: $e')),
-        );
-      }
-    }
-  }
+      setState(() { isLoading = false; hasError = true; });
+    }  }
 
   void _onSearch() {
     searchQuery = _searchController.text.trim();
@@ -387,13 +383,13 @@ class _PubDevPageState extends State<PubDevPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) return const Center(child: CircularProgressIndicator());
+    if (hasError) return ErrorPage(onRetry: _loadPackages);
     return Column(
       children: [
         _buildSearchBar(),
         Expanded(
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : packages.isEmpty
+          child: packages.isEmpty
                   ? const Center(
                       child: Text(
                         'No packages found.\nTry a different search term.',
