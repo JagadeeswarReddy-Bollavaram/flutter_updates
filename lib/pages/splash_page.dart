@@ -19,7 +19,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> _route() async {
     final hasSession = await Get.find<SessionController>().loadUser();
-    Get.offAllNamed(hasSession ? AppRoutes.home : AppRoutes.login);
+    Get.offAllNamed(hasSession ? AppRoutes.home : AppRoutes.homePage);
   }
 
   @override
