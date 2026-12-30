@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
+import 'package:test_app/error/views/error_page.dart';
 
 class RedditPage extends StatefulWidget {
   const RedditPage({super.key});
@@ -14,6 +15,7 @@ class RedditPage extends StatefulWidget {
 class _RedditPageState extends State<RedditPage> {
   List<dynamic> posts = [];
   bool isLoading = true;
+  bool hasError = false;
   String? launchingUrl;
 
   @override
@@ -23,7 +25,7 @@ class _RedditPageState extends State<RedditPage> {
   }
 
   Future<void> fetchTopPosts() async {
-    setState(() => isLoading = true);
+    setState(() { isLoading = true; hasError = false; });
     final url = Uri.parse(
       'https://www.reddit.com/r/FlutterDev/top.json?t=week&limit=15',
     );
@@ -44,12 +46,7 @@ class _RedditPageState extends State<RedditPage> {
       }
     } catch (e) {
       debugPrint('Error: $e');
-      setState(() => isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading Reddit posts: $e')),
-        );
-      }
+      setState(() { isLoading = false; hasError = true; });
     }
   }
 
@@ -235,9 +232,9 @@ class _RedditPageState extends State<RedditPage> {
 
   @override
   Widget build(BuildContext context) {
-    return isLoading
-        ? const Center(child: CircularProgressIndicator())
-        : posts.isEmpty
+    if (isLoading) return const Center(child: CircularProgressIndicator());
+    if (hasError) return ErrorPage(onRetry: fetchTopPosts);
+    return posts.isEmpty
             ? const Center(
                 child: Text(
                   'No posts found.\nPull to refresh.',

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:test_app/app_routes/app_pages.dart';
+import 'package:test_app/app_routes/app_routes.dart';
 import 'package:test_app/login/view/login_page.dart';
 import 'package:test_app/utils/constants.dart';
 import 'package:test_app/utils/getClient.dart';
@@ -27,6 +30,7 @@ class FlutterExplorerApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      getPages: AppPages.routes,
       home: HomePage(),
     );
   }
@@ -50,6 +54,10 @@ class _HomePageState extends State<HomePage> {
   ];
 
   void _onItemTapped(int index) {
+    if (index == 2) {
+      Get.toNamed(AppRoutes.comingSoon);
+      return;
+    }
     setState(() {
       _selectedIndex = index;
     });

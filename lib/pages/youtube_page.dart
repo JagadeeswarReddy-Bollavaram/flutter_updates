@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:test_app/error/views/error_page.dart';
 import '../models/content_item.dart';
 import '../services/youtube_service.dart';
 
@@ -14,6 +15,7 @@ class _YouTubePageState extends State<YouTubePage> {
   final YouTubeService _youtubeService = YouTubeService();
   List<ContentItem> videos = [];
   bool isLoading = true;
+  bool hasError = false;
   String searchQuery = 'flutter tutorial';
   String sortBy = 'relevance';
   final TextEditingController _searchController = TextEditingController();
@@ -37,14 +39,8 @@ class _YouTubePageState extends State<YouTubePage> {
         isLoading = false;
       });
     } catch (e) {
-      setState(() => isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading videos: $e')),
-        );
-      }
-    }
-  }
+      setState(() { isLoading = false; hasError = true; });
+    }  }
 
   void _onSearch() {
     searchQuery = _searchController.text.trim();
@@ -382,13 +378,13 @@ class _YouTubePageState extends State<YouTubePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) return const Center(child: CircularProgressIndicator());
+    if (hasError) return ErrorPage(onRetry: _loadVideos);
     return Column(
       children: [
         _buildSearchBar(),
         Expanded(
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : videos.isEmpty
+          child: videos.isEmpty
                   ? const Center(
                       child: Text(
                         'No videos found.\nTry a different search term.',
