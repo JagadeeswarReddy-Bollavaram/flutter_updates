@@ -33,3 +33,5 @@
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer 
+# Flutter deferred components (not used) reference Play Core classes absent from the app
+-dontwarn com.google.android.play.core.**

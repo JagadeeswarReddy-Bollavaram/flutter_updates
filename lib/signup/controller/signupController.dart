@@ -1,7 +1,8 @@
 import 'package:appwrite/appwrite.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:test_app/main.dart';
+import 'package:test_app/app_routes/app_routes.dart';
+import 'package:test_app/controllers/session_controller.dart';
 import 'package:test_app/utils/constants.dart';
 import 'package:test_app/utils/validators.dart';
 
@@ -74,10 +75,11 @@ class Signupcontroller extends GetxController {
           email: email.text,
           password: passCode.text,
           name: nameController.text);
-      if (await GlobalVariables.acc.get() != null) {
-        await Navigator.pushReplacement(
-            context, MaterialPageRoute(builder: (context) => HomePage()));
-      }
+      // Account created; establish a session then enter the app.
+      await GlobalVariables.acc.createEmailPasswordSession(
+          email: email.text, password: passCode.text);
+      await Get.find<SessionController>().loadUser();
+      Get.offAllNamed(AppRoutes.home);
     } on AppwriteException catch (e) {
       isSubmitted.value = false;
       final message = e.code == 409

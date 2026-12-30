@@ -1,30 +1,52 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:test_app/main.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:test_app/controllers/theme_controller.dart';
+import 'package:test_app/login/controller/login_controller.dart';
+import 'package:test_app/login/view/login_page.dart';
+import 'package:test_app/utils/validators.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    // await tester.pumpWidget(const MyApp());
+  tearDown(Get.reset);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('validators', () {
+    test('validateEmail', () {
+      expect(validateEmail(null), isNotNull);
+      expect(validateEmail(''), isNotNull);
+      expect(validateEmail('not-an-email'), isNotNull);
+      expect(validateEmail('user@example.com'), isNull);
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('ThemeController', () {
+    test('persists and restores theme mode', () async {
+      SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
+      final controller = ThemeController();
+      await controller.load();
+      expect(controller.mode.value, ThemeMode.dark);
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('defaults to system when nothing saved', () async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = ThemeController();
+      await controller.load();
+      expect(controller.mode.value, ThemeMode.system);
+    });
+  });
+
+  group('LoginPage', () {
+    testWidgets('blocks submit on invalid email', (tester) async {
+      Get.put(LoginController());
+      await tester.pumpWidget(const GetMaterialApp(home: LoginPage()));
+
+      await tester.enterText(find.byType(TextFormField).first, 'bad-email');
+      await tester.tap(find.text('Login'));
+      await tester.pump();
+
+      // Validator error appears; no navigation, no loading spinner.
+      expect(find.text('Pls enter valid email Id'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
   });
 }
